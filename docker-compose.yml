@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  #api:
+  #  build:
+  #    context: .
+  #    dockerfile: ./docker/api.Dockerfile
+  #    no_cache: true
+  #  ports:
+  #    - "8000:8000"
+  #  volumes:
+  #    - ./api:/app
+  #  environment:
+  #    - OLLAMA_URL=http://host.docker.internal:11434
+  #    - OLLAMA_MODEL=llama3.2
+    #depends_on:
+    #  - ollama
+    #extra_hosts:
+    #  - "host.docker.internal:172.17.0.1"
+    #restart: unless-stopped
+    #network_mode: bridge
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./docker/frontend.Dockerfile
+    container_name: exam_grading_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+    working_dir: /app
+    #depends_on:
+    #  - api
+    command:
+      - npm
+      - run
+      - dev
+
+  #ollama:
+    #image: ollama/ollama:latest
+    #container_name: ollama
+    #ports:
+    #  - "11436:11434"
+    #volumes:
+    #  - .ollama:/root/.ollama
+    #restart: unless-stopped
+    #deploy: # para habilitar gpu
+    #  resources:
+    #    reservations:
+    #      devices:
+    #        - driver: nvidia
+    #          count: 1
+    #          capabilities: [gpu]
