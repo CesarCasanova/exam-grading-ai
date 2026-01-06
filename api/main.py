@@ -62,17 +62,14 @@ async def upload_solution(file: UploadFile = File(...)):
         
         # Extraer texto del documento
         solution_text = document_processor.extract_text(file_path)
-        
-        # Analizar la estructura del examen (detectar preguntas)
-        exam_structure = exam_evaluator.parse_exam_structure(solution_text)
-        
         # Guardar solución en memoria/cache
-        exam_evaluator.set_solution(solution_text, exam_structure)
+        exam_evaluator.set_solution(solution_text)
+        exam_structure = exam_evaluator.get_exam_structure()
         return JSONResponse(content={
             "message": "Solución cargada exitosamente",
             "filename": file.filename,
             "questions_detected": len(exam_structure['questions']),
-            "questions": [q['question_number'] for q in exam_structure['questions']]
+            "questions": [q['question_text'] for q in exam_structure['questions']]
         })
     
     except Exception as e:
@@ -89,11 +86,11 @@ async def grade_exams(files: List[UploadFile] = File(...)):
     Califica múltiples exámenes de estudiantes comparándolos con la solución previamente cargada.
     Retorna las calificaciones y retroalimentación para cada estudiante.
     """
-    if not exam_evaluator.has_solution():
-        raise HTTPException(
-            status_code=400,
-            detail="Primero debes cargar la solución del examen usando /upload-solution"
-        )
+    #if not exam_evaluator.has_solution():
+    #    raise HTTPException(
+    #        status_code=400,
+    #        detail="Primero debes cargar la solución del examen usando /upload-solution"
+    #    )
     
     results = []
     

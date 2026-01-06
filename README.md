@@ -1,5 +1,4 @@
 # AI Exam Grading API
-> ⚡ **Inicio rápido?** Ve directo a **[QUICKSTART.md](QUICKSTART.md)**  
 
 ---
 
@@ -12,7 +11,7 @@ API en Python para calificar exámenes automáticamente usando Ollama localmente
 - ✅ Calificación automática por pregunta y total
 - ✅ Retroalimentación detallada y constructiva
 - ✅ Identifica puntos clave cubiertos y omitidos
-- ✅ **📄 Descarga de reportes individuales en PDF** (Nuevo en v2.1)
+- ✅ Descarga de reportes individuales en PDF
 - ✅ API RESTful con FastAPI
 - ✅ Documentación automática con Swagger UI
 - ✅ Frontend moderno con Next.js
@@ -54,10 +53,15 @@ ollama list
 ### 1. Clonar o descargar el proyecto
 
 ```bash
-cd exam_grading_api
+cd exam-grading-ai
 ```
 
-### 2. Crear entorno virtual (recomendado)
+### 2. BACKEND API:
+```bash
+cd exam-grading-ai/api
+```
+
+#### 2.1. Crear entorno virtual (recomendado)
 
 ```bash
 python -m venv venv
@@ -69,44 +73,35 @@ source venv/bin/activate
 venv\Scripts\activate
 ```
 
-### 3. Instalar dependencias
+#### 2.2. Instalar dependencias
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Configuración
+#### 2.3. Uso de Ollama
 
-Por defecto, la API se conecta a Ollama en `http://localhost:11434` usando el modelo `llama3.1`.
+Por defecto, la API se conecta a Ollama en `http://localhost:11434` usando el modelo `llama3.2`.
 
 Para cambiar el modelo, edita `services/exam_evaluator.py`:
 
 ```python
 def __init__(self, ollama_url: str = "http://localhost:11434", model: str = "llama3.2"):
 ```
-
-## Uso
-
-### 1. Iniciar el servidor
-
-```bash
-python main.py
-```
-
-O usando uvicorn directamente:
+#### 2.4. Iniciar el servidor usando uvicorn directamente:
 ```bash
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 La API estará disponible en: `http://localhost:8000`
 
-### 2. Documentación interactiva
+#### 2.5. Documentación interactiva
 
 Abre tu navegador en:
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
 
-### 3. Endpoints disponibles
+#### 2.6. Endpoints disponibles
 
 #### a) Health check
 ```bash
@@ -170,40 +165,10 @@ Respuesta (ejemplo):
 curl -X DELETE "http://localhost:8000/clear-solution"
 ```
 
-## Ejemplo con Python
-
-```python
-import requests
-
-# 1. Subir la solución
-with open('solucion.pdf', 'rb') as f:
-    response = requests.post(
-        'http://localhost:8000/upload-solution',
-        files={'file': f}
-    )
-    print(response.json())
-
-# 2. Calificar exámenes
-files = [
-    ('files', open('estudiante1.pdf', 'rb')),
-    ('files', open('estudiante2.docx', 'rb')),
-]
-
-response = requests.post(
-    'http://localhost:8000/grade-exams',
-    files=files
-)
-
-results = response.json()
-for result in results['results']:
-    print(f"\n{result['student_name']}: {result['percentage']}%")
-    print(f"Retroalimentación: {result['general_feedback']}")
-```
-
-## Estructura del proyecto
+#### 2.7. Estructura del proyecto
 
 ```
-exam_grading_api/
+exam-grading-api/api
 ├── main.py                          # Aplicación FastAPI principal
 ├── requirements.txt                 # Dependencias
 ├── models/
@@ -216,86 +181,95 @@ exam_grading_api/
 └── uploads/                         # Archivos temporales (git-ignored)
 ```
 
-## Formato de exámenes
-
-### Solución del profesor
-
-El sistema detecta automáticamente preguntas en formato:
-- `Pregunta 1: ...`
-- `1) ...`
-- `1. ...`
-
-Ejemplo:
-```
-Examen de Programación
-
-Pregunta 1: ¿Qué es un algoritmo?
-Respuesta: Un algoritmo es un conjunto ordenado de operaciones...
-
-Pregunta 2: Explique el concepto de recursión
-Respuesta: La recursión es una técnica donde una función se llama...
+### 3. FRONTEND WEB
+```bash
+cd exam-grading-ai/frontend
 ```
 
-### Exámenes de estudiantes
-
-Deben seguir la misma estructura de numeración para facilitar la correlación:
-
+#### 3.1. Instalar dependencias
+```bash
+npm install
 ```
-Nombre: Juan Pérez
-
-Pregunta 1: ¿Qué es un algoritmo?
-Es una serie de pasos para resolver un problema...
-
-Pregunta 2: Explique el concepto de recursión
-La recursión es cuando una función se llama a sí misma...
+#### 3.2. Iniciar el servidor usando npm
+```bash
+npm run dev
 ```
 
-## Consideraciones
+El frontend estará disponible en: `http://localhost:3000`
 
-### Rendimiento
-- La evaluación puede tomar entre 10-30 segundos por estudiante, dependiendo del modelo y hardware
-- Para mejorar velocidad, usa modelos más pequeños como `llama3.2:1b`
-- Considera procesar en lotes pequeños (5-10 estudiantes)
+## 🎯 Usar el Sistema
 
-### Calidad de evaluación
-- Modelos más grandes (`llama3.1`, `mistral`) dan mejores evaluaciones
-- La temperatura está configurada en 0.3 para consistencia
-- Las evaluaciones son orientativas y deben ser revisadas por el profesor
+### Con Frontend Next.js (Recomendado)
+Abre tu navegador en: **http://localhost:3000**
 
-### Limitaciones
-- El sistema hace su mejor esfuerzo para detectar preguntas, pero puede requerir ajustes según el formato
-- La calidad depende del modelo de Ollama utilizado
-- Requiere que los exámenes estén estructurados de forma similar
+### Con API directamente
+- **Documentación interactiva**: http://localhost:8000/docs
+- **Interfaz HTML básica**: http://localhost:8000/static/index.html
 
-## Personalización
+## 📋 Uso Básico
 
-### Cambiar criterios de evaluación
+### Opción A: Interfaz Web
+1. Abre http://localhost:3000
+2. Sube la solución del examen (PDF o Word)
+3. Sube los exámenes de los estudiantes
+4. ¡Obtén las calificaciones!
 
-Edita el prompt en `services/exam_evaluator.py`, método `_evaluate_question`:
+### Opción B: API REST con cURL
 
+**1. Subir solución:**
+```bash
+curl -X POST "http://localhost:8000/upload-solution" \
+  -F "file=@solucion.pdf"
+```
+
+**2. Calificar exámenes:**
+```bash
+curl -X POST "http://localhost:8000/grade-exams" \
+  -F "files=@estudiante1.pdf" \
+  -F "files=@estudiante2.pdf"
+```
+
+### Opción C: Python Script
 ```python
-prompt = f"""Eres un profesor evaluando un examen...
+import requests
 
-Criterios de evaluación:
-- Exactitud de la respuesta (40%)
-- Completitud de la explicación (30%)
-- Uso correcto de conceptos (20%)
-- Claridad y coherencia (10%)
-"""
+# Subir solución
+with open('solucion.pdf', 'rb') as f:
+    response = requests.post(
+        'http://localhost:8000/upload-solution',
+        files={'file': f}
+    )
+
+# Calificar exámenes
+files = [
+    ('files', open('estudiante1.pdf', 'rb')),
+    ('files', open('estudiante2.pdf', 'rb')),
+]
+
+response = requests.post(
+    'http://localhost:8000/grade-exams',
+    files=files
+)
+
+print(response.json())
 ```
 
-### Cambiar puntuación por defecto
+## 🔧 Solución de Problemas
 
-En `_manual_parse_structure`:
-```python
-'points': 10,  # Cambiar valor por defecto
+### "No conectado a Ollama"
+```bash
+# Verificar que Ollama esté corriendo
+ollama list
+
+# Si no está corriendo, iniciar Ollama
+ollama serve
 ```
 
-## Troubleshooting
-
-### Error: "No conectado a Ollama"
-- Verifica que Ollama esté corriendo: `ollama list`
-- Inicia Ollama si es necesario: `ollama serve`
+### Error de dependencias
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt --break-system-packages
+```
 
 ### Error: "pypdf no está instalado"
 ```bash

@@ -99,6 +99,8 @@ class DocumentProcessor:
         text = re.sub(r'\s+', ' ', text)
         # Eliminar líneas en blanco múltiples
         text = re.sub(r'\n\s*\n', '\n\n', text)
+        # Eliminar comillas dobles
+        text = text.replace('"', '')
         # Eliminar espacios al inicio y final
         text = text.strip()
         
