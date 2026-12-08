@@ -9,7 +9,7 @@ markdown fence or missing field crashed the request, and a crashed grade was sil
 
 ## Decision
 1. Every LLM call declares a Pydantic output model. Providers request schema-constrained decoding
-   (Ollama `format=<json schema>`, Bedrock Converse forced tool use with the schema as input).
+   (Claude API structured outputs, Bedrock Converse forced tool use with the schema as input).
 2. The response is validated; on failure the validation error is sent back to the model, up to
    `LLM_MAX_RETRIES`. After that the question is marked `graded_by="none"` and sent to review,
    never silently zeroed.

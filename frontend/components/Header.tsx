@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import { AlertTriangle, BookOpen, ChevronDown, FileCheck2, GraduationCap, History, Upload } from 'lucide-react';
-import LlmDialog, { isReady, PROVIDER_LABELS, type LlmInfo } from './LlmDialog';
+import LlmDialog, { isReady, notReadyReason, PROVIDER_LABELS, type LlmInfo } from './LlmDialog';
 import { API_URL } from '@/lib/api';
 
 const SECTIONS = [
@@ -57,7 +57,7 @@ export default function Header() {
   const label = offline
     ? 'API no disponible'
     : llm
-    ? `${providerName} · ${llm.model}${ready ? '' : ' (sin conexión)'}`
+    ? `${providerName} · ${llm.model}${ready ? '' : llm.status === 'missing_key' ? ' (sin key)' : ' (sin conexión)'}`
     : 'Conectando…';
 
   return (
@@ -103,13 +103,13 @@ export default function Header() {
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-mid sm:px-6">
               <span className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
-                {providerName} no responde, así que no se puede calificar.
+                {notReadyReason(llm)}, así que todavía no se puede calificar.
               </span>
               <button
                 onClick={() => setDialogOpen(true)}
                 className="font-semibold underline underline-offset-2 hover:no-underline"
               >
-                Usar la API de Claude con tu key
+                Agregar tu API key de Claude
               </button>
             </div>
           </div>

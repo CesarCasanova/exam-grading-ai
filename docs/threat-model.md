@@ -27,7 +27,7 @@ is untrusted even though the uploader is trusted.
 | T3 | Hidden payload with zero-width / bidi characters | LLM01 | NFKC normalisation, invisible characters stripped and flagged. | Low |
 | T4 | Model returns out-of-range or malformed grades | LLM05 Improper output handling | Pydantic validation, retries, clamping to max, `graded_by="none"` + review on failure. | Low |
 | T5 | Over-reliance: teacher accepts wrong grades | LLM09 Misinformation | Confidence per question, `needs_review` with reasons, feedback shows covered/missed points. | Medium: depends on teacher behaviour. |
-| T6 | Student personal data sent to a third party | LLM02 Sensitive information disclosure | Local model by default (ADR 0001); Bedrock opt-in; files never written to disk. | Low with Ollama |
+| T6 | Student personal data sent to a third party | LLM02 Sensitive information disclosure | Only the text extracted from the exams is sent (it can include the student's name), never the files; files are never written to disk. Bedrock keeps processing in the school's AWS account. | **Medium**: answers go to Anthropic (or AWS) by default (ADR 0006); needs a legal basis / DPA before use with real students. |
 | T7 | Malicious file (polyglot, zip bomb) | – (Tampering) | Extension + magic-byte checks, size limit, encrypted PDFs rejected, in-memory parsing. | Medium: parser CVEs; keep pypdf/python-docx patched (Dependabot). |
 | T8 | Resource exhaustion (huge batches, long prompts) | LLM10 Unbounded consumption | Files-per-batch and MB limits, bounded concurrency, timeouts. | Medium: no auth/rate limit yet. |
 | T9 | Cross-site requests from other origins | – (Spoofing) | CORS allow-list, no credentials. | **No authentication yet**: deploy only on a trusted network until auth is added. |

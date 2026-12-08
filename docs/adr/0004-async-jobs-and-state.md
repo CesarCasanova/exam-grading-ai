@@ -19,7 +19,7 @@ process-global variable: two teachers using the app at once would overwrite each
 | Jobs | asyncio tasks | SQS queue + ECS/Fargate or Lambda workers |
 | State | in-memory repository | DynamoDB (jobs) + RDS Postgres (exams, results) |
 | Files | in memory only | S3 with SSE-KMS and 30-day lifecycle |
-| Model | Ollama container | Bedrock, or Ollama/vLLM on GPU instances |
+| Model | Claude API | Bedrock in the school's AWS account |
 
 ## Consequences
 - In-memory state is lost on restart and does not scale horizontally: acceptable for a single

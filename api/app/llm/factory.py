@@ -12,10 +12,6 @@ def build_provider(settings: Settings, model: str | None = None) -> LLMProvider:
     }
     model = model or settings.llm_model
     match settings.llm_provider:
-        case "ollama":
-            from .ollama import OllamaProvider
-
-            return OllamaProvider(model, settings.ollama_url, settings.llm_timeout_s, **common)
         case "bedrock":
             from .bedrock import BedrockProvider
 
@@ -26,7 +22,7 @@ def build_provider(settings: Settings, model: str | None = None) -> LLMProvider:
             return AnthropicProvider(model, settings.llm_timeout_s, **common)
         case other:
             raise ValueError(
-                f"Unknown LLM_PROVIDER '{other}'. Use 'ollama', 'bedrock' or 'anthropic' "
+                f"Unknown LLM_PROVIDER '{other}'. Use 'anthropic' or 'bedrock' "
                 "(FakeProvider is injected directly in tests)."
             )
 

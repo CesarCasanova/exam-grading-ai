@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 # Model used when LLM_MODEL is not set, per provider.
-DEFAULT_MODELS = {"ollama": "llama3.1", "anthropic": "claude-opus-5-5"}
+DEFAULT_MODELS = {"anthropic": "claude-opus-5-5"}
 
 
 def _csv(value: str) -> list[str]:
@@ -16,15 +16,14 @@ def _csv(value: str) -> list[str]:
 
 @dataclass(frozen=True)
 class Settings:
-    # LLM provider: "ollama" (default, data never leaves the host), "bedrock", "anthropic"
-    # (Claude API, needs ANTHROPIC_API_KEY) or "fake" (tests/demos)
-    llm_provider: str = "ollama"
-    llm_model: str = "llama3.1"
+    # LLM provider: "anthropic" (default, Claude API, needs ANTHROPIC_API_KEY or a key set from
+    # the UI) or "bedrock" (Amazon Bedrock). Tests inject a FakeProvider directly.
+    llm_provider: str = "anthropic"
+    llm_model: str = "claude-opus-5-5"
     llm_temperature: float = 0.0
     llm_max_retries: int = 2
     llm_timeout_s: float = 180.0
 
-    ollama_url: str = "http://localhost:11434"
     # Empty = in-memory storage (tests, quick local runs). e.g. postgresql://user:pass@host:5432/db
     database_url: str = ""
     aws_region: str = "us-east-1"
@@ -47,7 +46,6 @@ class Settings:
             llm_temperature=float(env.get("LLM_TEMPERATURE", cls.llm_temperature)),
             llm_max_retries=int(env.get("LLM_MAX_RETRIES", cls.llm_max_retries)),
             llm_timeout_s=float(env.get("LLM_TIMEOUT_S", cls.llm_timeout_s)),
-            ollama_url=env.get("OLLAMA_URL", cls.ollama_url),
             database_url=env.get("DATABASE_URL", cls.database_url),
             aws_region=env.get("AWS_REGION", cls.aws_region),
             cors_origins=_csv(env.get("CORS_ORIGINS", "http://localhost:3000")),

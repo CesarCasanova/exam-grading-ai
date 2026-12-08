@@ -4,7 +4,7 @@
 - Date: 2026-11
 
 ## Context
-We need to switch between Ollama and Bedrock and compare models on the same exams. Options: LangChain /
+We need to switch between providers (the Claude API and Bedrock today) and compare models on the same exams. Options: LangChain /
 LiteLLM, or a small interface of our own.
 
 ## Decision

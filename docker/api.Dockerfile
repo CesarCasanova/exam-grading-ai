@@ -6,7 +6,7 @@ WORKDIR /app
 COPY api/requirements*.txt ./
 # The anthropic SDK is always installed: the UI can switch to the Claude API at runtime
 # with a user-supplied key. boto3 is only installed for LLM_PROVIDER=bedrock.
-ARG LLM_PROVIDER=ollama
+ARG LLM_PROVIDER=anthropic
 RUN pip install --no-cache-dir -r requirements-anthropic.txt \
     && if [ -f "requirements-$LLM_PROVIDER.txt" ]; then pip install --no-cache-dir -r "requirements-$LLM_PROVIDER.txt"; fi
 

@@ -85,3 +85,10 @@ async def test_verify_lists_one_model_without_spending_tokens():
     client = SimpleNamespace(models=SimpleNamespace(list=list_models))
     await AnthropicProvider("claude-opus-5-5", client=client).verify()
     assert calls == [{"limit": 1}]
+
+
+async def test_health_reports_a_missing_key(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    assert await AnthropicProvider("claude-opus-5-5").health() == "missing_key"
+    assert await AnthropicProvider("claude-opus-5-5", api_key="sk-ant-test").health() == "configured"

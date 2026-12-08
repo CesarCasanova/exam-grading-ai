@@ -1,6 +1,6 @@
 # ADR 0001: Local LLM (Ollama) as the default provider
 
-- Status: accepted
+- Status: superseded by [ADR 0006](0006-claude-api-default.md): the Ollama provider was removed
 - Date: 2026-11
 
 ## Context

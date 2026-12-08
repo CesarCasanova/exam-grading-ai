@@ -13,12 +13,17 @@ export interface LlmInfo {
 }
 
 export const PROVIDER_LABELS: Record<string, string> = {
-  ollama: 'Ollama (local)',
   bedrock: 'Amazon Bedrock',
   anthropic: 'Claude API',
 };
 
 export const isReady = (llm: LlmInfo) => llm.status === 'ok' || llm.status === 'configured';
+
+/** Why the configured model cannot grade, for the header banner and this dialog. */
+export const notReadyReason = (llm: LlmInfo) =>
+  llm.status === 'missing_key'
+    ? 'Falta la API key de Claude'
+    : `${PROVIDER_LABELS[llm.provider] ?? llm.provider} no responde`;
 
 const MODELS = [
   { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', hint: 'Recomendado: la mejor calidad de corrección' },
@@ -116,8 +121,7 @@ export default function LlmDialog({ llm, onClose, onChange }: LlmDialogProps) {
             <div className="flex gap-2 rounded-lg border border-mid-line bg-mid-bg px-3 py-2.5 text-sm text-mid">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                {PROVIDER_LABELS[llm.provider] ?? llm.provider} no responde. Puedes calificar con la API de Claude
-                usando tu propia API key.
+                {notReadyReason(llm)}. Puedes calificar con la API de Claude usando tu propia API key.
               </span>
             </div>
           )}

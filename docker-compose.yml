@@ -5,13 +5,12 @@ services:
       context: .
       dockerfile: docker/api.Dockerfile
       args:
-        LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+        LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
     ports:
       - "8000:8000"
     environment:
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
       LLM_MODEL: ${LLM_MODEL:-}
-      OLLAMA_URL: http://ollama:11434
       # Anthropic only (Claude API).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # Bedrock only. Credentials come from the standard AWS chain: pass keys
@@ -67,5 +66,4 @@ services:
       - api
 
 volumes:
-  ollama:
   postgres:

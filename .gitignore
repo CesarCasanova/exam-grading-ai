@@ -1,5 +1,4 @@
 .idea
-.ollama
 # Local config (may hold AWS credentials)
 .env
 !.env.example

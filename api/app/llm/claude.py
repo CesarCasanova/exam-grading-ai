@@ -109,4 +109,8 @@ class AnthropicProvider(LLMProvider):
         return RawCompletion(text, response.usage.input_tokens, response.usage.output_tokens)
 
     async def health(self) -> str:
+        # The SDK only fails on the first request when no key is set: report it so the UI asks
+        # for one. (An `ant auth login` profile is not visible here; the Docker image has none.)
+        if getattr(self._client, "api_key", "") is None and getattr(self._client, "auth_token", "") is None:
+            return "missing_key"
         return "configured"
