@@ -1,21 +1,21 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS base
 
-ADD api /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 
-# Instalar dependencias del sistema necesarias para python-docx
-RUN apt-get update && apt-get install -y \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+COPY api/requirements*.txt ./
+# The anthropic SDK is always installed: the UI can switch to the Claude API at runtime
+# with a user-supplied key. boto3 is only installed for LLM_PROVIDER=bedrock.
+ARG LLM_PROVIDER=ollama
+RUN pip install --no-cache-dir -r requirements-anthropic.txt \
+    && if [ -f "requirements-$LLM_PROVIDER.txt" ]; then pip install --no-cache-dir -r "requirements-$LLM_PROVIDER.txt"; fi
 
-# Instalar dependencias de Python
-RUN pip install --no-cache-dir -r requirements.txt
+COPY api/app ./app
 
-# Crear directorio para uploads
-RUN mkdir -p uploads
+# Run as non-root
+RUN useradd --create-home --uid 10001 appuser
+USER appuser
 
-# Exponer el puerto
 EXPOSE 8000
-
-# Comando para ejecutar la aplicación
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

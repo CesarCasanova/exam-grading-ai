@@ -1,56 +1,71 @@
-version: '3.8'
-
 services:
-  #api:
-  #  build:
-  #    context: .
-  #    dockerfile: ./docker/api.Dockerfile
-  #    no_cache: true
-  #  ports:
-  #    - "8000:8000"
-  #  volumes:
-  #    - ./api:/app
-  #  environment:
-  #    - OLLAMA_URL=http://host.docker.internal:11434
-  #    - OLLAMA_MODEL=llama3.2
-    #depends_on:
-    #  - ollama
-    #extra_hosts:
-    #  - "host.docker.internal:172.17.0.1"
-    #restart: unless-stopped
-    #network_mode: bridge
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      args:
+        LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-}
+      OLLAMA_URL: http://ollama:11434
+      # Anthropic only (Claude API).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Bedrock only. Credentials come from the standard AWS chain: pass keys
+      # through from the host, or mount ~/.aws below and set AWS_PROFILE.
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_PROFILE: ${AWS_PROFILE:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      CORS_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-grading}:${POSTGRES_PASSWORD:-grading}@postgres:5432/${POSTGRES_DB:-grading}
+      GRADING_CONCURRENCY: "2"
+    # volumes:
+    #   - ~/.aws:/home/appuser/.aws:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Exams, grading runs and per-student results. Not published to the host:
+  # inspect with `docker compose exec postgres psql -U grading`.
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-grading}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-grading}
+      POSTGRES_DB: ${POSTGRES_DB:-grading}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    ports:
+      - 5432:5432
 
   frontend:
     build:
       context: .
-      dockerfile: ./docker/frontend.Dockerfile
-    container_name: exam_grading_frontend
+      dockerfile: docker/frontend.Dockerfile
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      NEXT_PUBLIC_API_URL: http://localhost:8000
     volumes:
       - ./frontend:/app
+      - /app/node_modules
     working_dir: /app
-    #depends_on:
-    #  - api
-    command:
-      - npm
-      - run
-      - dev
+    command: [ "npm", "run", "dev" ]
+    depends_on:
+      - api
 
-  #ollama:
-    #image: ollama/ollama:latest
-    #container_name: ollama
-    #ports:
-    #  - "11436:11434"
-    #volumes:
-    #  - .ollama:/root/.ollama
-    #restart: unless-stopped
-    #deploy: # para habilitar gpu
-    #  resources:
-    #    reservations:
-    #      devices:
-    #        - driver: nvidia
-    #          count: 1
-    #          capabilities: [gpu]
+volumes:
+  ollama:
+  postgres:

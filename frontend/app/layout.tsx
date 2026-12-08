@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Fraunces, Inter } from 'next/font/google';
+import Header from '@/components/Header';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-display' });
 
 export const metadata: Metadata = {
-  title: 'AI Exam Grading System',
-  description: 'Automated exam grading system powered by AI',
+  title: 'Calificación de exámenes con IA',
+  description: 'Califica exámenes contra la solución del profesor, con revisión humana cuando hay dudas.',
   keywords: ['AI', 'Exam Grading', 'Education', 'Machine Learning'],
 };
 
@@ -16,9 +18,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="scroll-smooth">
-      <body className={`${inter.className}`}>
-        {children}
+    <html lang="es" className={`scroll-smooth ${inter.variable} ${fraunces.variable}`}>
+      <body>
+        <div className="min-h-screen">
+          <Header />
+          {children}
+        </div>
       </body>
     </html>
   );

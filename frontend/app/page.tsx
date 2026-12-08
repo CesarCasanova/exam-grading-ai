@@ -1,147 +1,92 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { 
-  Upload, 
-  FileText, 
-  Users, 
-  CheckCircle, 
-  AlertCircle,
-  Download,
-  Sparkles,
-  GraduationCap,
-  BarChart3
-} from 'lucide-react';
-import UploadSection from '@/components/UploadSection';
-import ResultsSection from '@/components/ResultsSection';
-import StatsCard from '@/components/StatsCard';
-import Header from '@/components/Header';
+import { AlertCircle } from 'lucide-react';
+import axios from 'axios';
+import UploadSection, { toExamRef, type ExamRef } from '@/components/UploadSection';
+import { API_URL } from '@/lib/api';
 
-export default function Home() {
-  const [solutionUploaded, setSolutionUploaded] = useState(false);
-  const [results, setResults] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
+function GradePage() {
+  const router = useRouter();
+  const solutionId = useSearchParams().get('solucion');
+  const [exam, setExamState] = useState<ExamRef | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  // The selected solution lives in the URL (?solucion=<id>), so a reload or a link keeps it.
+  useEffect(() => {
+    if (!solutionId) {
+      setExamState(null);
+      return;
+    }
+    if (exam?.exam_id === solutionId) return;
+    let cancelled = false;
+    axios
+      .get(`${API_URL}/v2/exams/${solutionId}`)
+      .then(({ data }) => !cancelled && setExamState(toExamRef(data)))
+      .catch(() => {
+        if (cancelled) return;
+        setMissing(true);
+        router.replace('/', { scroll: false });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // `exam` is read only to skip a fetch for the solution already shown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solutionId, router]);
+
+  const setExam = (next: ExamRef | null) => {
+    setExamState(next);
+    setMissing(false);
+    router.replace(next ? `/?solucion=${next.exam_id}` : '/', { scroll: false });
+  };
+
+  const resolving = solutionId !== null && exam?.exam_id !== solutionId;
 
   return (
-    <div className="min-h-screen">
-      <main className="container mx-auto px-4 py-12 max-w-7xl">
-      {/*}
-      <Header />
-      {*/}
-        {/* Hero Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <div className="inline-flex items-center gap-2 bg-primary-100 text-primary-700 px-4 py-2 rounded-full mb-6">
-            <Sparkles className="w-4 h-4" />
-            <span className="text-sm font-semibold">Powered by AI - 100% Local</span>
-          </div>
-          
-          <h1 className="text-5xl md:text-6xl font-bold text-cyan-300 mb-6">
-            Sistema de{' '}
-            <span className="gradient-text">
-              Calificación Inteligente
-            </span>
-          </h1>
-          
-          <p className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
-            Automatiza la evaluación de exámenes con inteligencia artificial.
-            Retroalimentación detallada, calificación por pregunta y análisis de contenido.
-          </p>
-
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-            <StatsCard
-              icon={<GraduationCap className="w-8 h-8" />}
-              title="Evaluación Inteligente"
-              description="IA que comprende y analiza respuestas complejas"
-            />
-            <StatsCard
-              icon={<BarChart3 className="w-8 h-8" />}
-              title="Análisis Detallado"
-              description="Puntos cubiertos y omitidos por cada estudiante"
-            />
-            <StatsCard
-              icon={<CheckCircle className="w-8 h-8" />}
-              title="100% Local"
-              description="Privacidad garantizada, sin envío de datos"
-            />
-          </div>
-        </motion.div>
-
-        {/* Upload Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-12"
-        >
-          <UploadSection
-            solutionUploaded={solutionUploaded}
-            setSolutionUploaded={setSolutionUploaded}
-            setResults={setResults}
-            loading={loading}
-            setLoading={setLoading}
-          />
-        </motion.div>
-
-        {/* Results Section */}
-        {results && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            <ResultsSection results={results} />
-          </motion.div>
-        )}
-
-        {/* Loading State */}
-        {loading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50"
-          >
-            <div className="card max-w-md text-center">
-              <div className="loading-spinner mx-auto mb-4 text-primary-600"></div>
-              <h3 className="text-xl font-semibold text-cyan-700 mb-2">
-                Evaluando Exámenes
-              </h3>
-              <p className="text-slate-400">
-                Analizando respuestas con IA. Esto puede tomar algunos minutos...
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </main>
-
-      {/* Footer }
-      <footer className="border-t border-slate-200 mt-20 py-8 bg-white/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="text-slate-600 text-sm">
-              © 2025 AI Exam Grading System. Desarrollado con ❤️ usando Ollama
-            </div>
-            <div className="flex gap-6 text-sm text-slate-600">
-              <a href="/api/docs" target="_blank" className="hover:text-primary-600 transition-colors">
-                Documentación API
-              </a>
-              <a href="https://github.com" className="hover:text-primary-600 transition-colors">
-                GitHub
-              </a>
-            </div>
-          </div>
+    <>
+      {missing && (
+        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-low-line bg-low-bg px-4 py-3 text-sm font-medium text-low">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          Esa solución ya no está disponible (fue eliminada). Súbela de nuevo para seguir calificando.
         </div>
-      </footer>
+      )}
+      {resolving ? (
+        <div className="grid gap-4 lg:grid-cols-2" aria-busy="true">
+          <div className="panel h-80 animate-pulse bg-paper-100/60" />
+          <div className="panel h-80 animate-pulse bg-paper-100/60" />
+        </div>
+      ) : (
+        <UploadSection exam={exam} setExam={setExam} />
+      )}
+    </>
+  );
+}
 
-      {
-      */
-      }
-    </div>
+export default function Home() {
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6">
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="mb-10 max-w-3xl"
+      >
+        <p className="eyebrow mb-3">Calificación asistida</p>
+        <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          Corrige los exámenes contra tu solución, <span className="text-accent-600">y revisa solo lo dudoso.</span>
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed text-ink-500">
+          Las preguntas de verdadero/falso se califican por regla. Las abiertas las evalúa la IA y, cuando no está
+          segura o detecta un intento de manipulación, te las marca para revisión.
+        </p>
+      </motion.section>
+
+      <Suspense>
+        <GradePage />
+      </Suspense>
+    </main>
   );
 }

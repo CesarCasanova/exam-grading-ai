@@ -3,120 +3,77 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --border: 214.3 31.8% 91.4%;
-  }
-
   * {
-    @apply border-slate-200;
+    @apply border-paper-200;
   }
 
   body {
-    @apply min-h-screen bg-gradient-to-br from-slate-950 via-gray-900 to-slate-950;
+    @apply min-h-screen bg-paper font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent-100 text-ink;
   }
 }
 
 @layer components {
-  .card {
-    @apply bg-slate-800/50 backdrop-blur-md rounded-xl shadow-lg border border-slate-700/50 p-8 transition-all duration-300 hover:shadow-xl;
+  .panel {
+    @apply rounded-2xl border border-paper-200 bg-white shadow-[0_1px_2px_rgba(29,27,24,0.04)];
   }
-  .card-header {
-    @apply border-b border-slate-200 pb-4 mb-4;
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.12em] text-ink-500;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white
+      disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply bg-gradient-to-r from-primary-600 to-primary-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100;
+    @apply btn bg-accent-600 text-white hover:bg-accent-700 disabled:hover:bg-accent-600;
   }
 
   .btn-secondary {
-    @apply bg-white text-slate-700 border-2 border-slate-300 font-semibold py-3 px-6 rounded-lg hover:bg-slate-50 transition-all duration-300 hover:border-primary-500;
+    @apply btn border border-paper-300 bg-white text-ink hover:bg-paper-100 disabled:hover:bg-white;
   }
 
-  .input {
-    @apply w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-200 transition-all duration-300;
+  .chip {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium;
   }
 
-  .badge {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+  .chip-neutral {
+    @apply chip border-paper-200 bg-paper-100 text-ink-700;
   }
 
-  .badge-success {
-    @apply bg-green-100 text-green-800 border border-green-200;
+  .chip-accent {
+    @apply chip border-accent-100 bg-accent-50 text-accent-700;
   }
 
-  .badge-warning {
-    @apply bg-yellow-100 text-yellow-800 border border-yellow-200;
+  .chip-good {
+    @apply chip border-good-line bg-good-bg text-good;
   }
 
-  .badge-danger {
-    @apply bg-red-100 text-red-800 border border-red-200;
+  .chip-mid {
+    @apply chip border-mid-line bg-mid-bg text-mid;
   }
 
-  .badge-info {
-    @apply bg-blue-100 text-blue-800 border border-blue-200;
+  .chip-low {
+    @apply chip border-low-line bg-low-bg text-low;
   }
 
-  .section-title {
-    @apply text-3xl font-bold text-slate-800 mb-2 bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent;
+  .dropzone {
+    @apply flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-paper-300 bg-paper/60 px-6 py-10 text-center transition-colors
+      hover:border-accent-500 hover:bg-accent-50/60
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500;
   }
 
-  .section-subtitle {
-    @apply text-lg text-slate-600 mb-6;
+  .dropzone-active {
+    @apply border-accent-500 bg-accent-50;
   }
 
-  .divider {
-    @apply border-t-2 border-slate-200 my-8;
+  .dropzone-disabled {
+    @apply cursor-not-allowed border-paper-200 bg-paper-100/50 hover:border-paper-200 hover:bg-paper-100/50;
   }
-
-  .status-indicator {
-    @apply flex items-center gap-2 px-4 py-3 rounded-lg;
-  }
-
-  .status-success {
-    @apply bg-green-50 text-green-800 border border-green-200;
-  }
-
-  .status-error {
-    @apply bg-red-50 text-red-800 border border-red-200;
-  }
-
-  .status-info {
-    @apply bg-blue-50 text-blue-800 border border-blue-200;
-  }
-
-  .loading-spinner {
-    @apply inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent;
-  }
-}
-
-/* Animaciones personalizadas */
-@keyframes pulse-slow {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Efectos de hover en cards */
-.hover-lift {
-  @apply transition-transform duration-300 hover:-translate-y-1;
-}
-
-/* Gradientes de texto */
-.gradient-text {
-  @apply bg-gradient-to-r from-primary-600 via-accent-500 to-primary-600 bg-clip-text text-transparent;
-}
-
-/* Backdrop blur para modales */
-.backdrop-blur-custom {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
